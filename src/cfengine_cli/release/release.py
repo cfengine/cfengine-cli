@@ -3,10 +3,10 @@ import os
 
 from cfengine_cli.release.build import read_build
 from cfengine_cli.release.checksums import verify_build
-from cfengine_cli.release.metadata import is_nightly, release_branch
-from cfengine_cli.release.plan import PlannedFile, plan_assets, plan_packages
 from cfengine_cli.release.copy_files import copy_files
-from cfengine_cli.release.release_data import write_release_data
+from cfengine_cli.release.metadata import RELEASE_DATA_URL, is_nightly, release_branch
+from cfengine_cli.release.plan import PlannedFile, plan_assets, plan_packages
+from cfengine_cli.release.release_data import fetch_releases, write_release_data
 from cfengine_cli.release.utils import (
     check_disk_space,
     exit_on_sigterm,
@@ -21,6 +21,7 @@ def release(
     build_dir: str,
     output_dir: str,
     dry_run: bool,
+    release_data_url: str = RELEASE_DATA_URL,
 ) -> int:
     branch = release_branch(project, version)
     # Nightlies are debug releases causing them to be hidden from the downloads page
@@ -42,6 +43,7 @@ def release(
 
     build = read_build(build_dir, project)
     verify_build(build)
+    releases = fetch_releases(release_data_url, project)
 
     planned = plan_packages(project, version, build, output_dir, debug) + plan_assets(
         project, version, build, output_dir, debug
@@ -58,6 +60,7 @@ def release(
             debug,
             planned,
             output_dir,
+            releases=releases,
             dry_run=dry_run,
             today=datetime.date.today(),
         )

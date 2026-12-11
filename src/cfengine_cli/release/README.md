@@ -9,15 +9,15 @@ Both scripts can coexist
 
 ### `cfengine dev release`
 
-Releases a build. Works on local files only.
+Releases a build.
 
 1. Reads the build.
 2. Compares labels with `labels.txt`.
 3. Verifies the build's `sha256sums.txt` files.
-4. Plans every file to publish.
-5. Copies the files to `release/`, and signs the packages.
-6. Creates the release data: `release-data/<project>/<version>.json`.
-   Appends the new version to `release-data/<project>/releases.json`.
+4. Fetches the published `releases.json`.
+5. Plans every file to publish.
+6. Copies the files to `release/`, and signs the packages.
+7. Creates the release data: `release-data/<project>/<version>.json`, and `releases.json` with the new version added.
 
 Signing is reproducible. The signature time is the build time of the package.
 So gpg warns "running with faked system time". This is expected.
