@@ -11,10 +11,12 @@ Both scripts can coexist
 
 Releases a build. Works on local files only.
 
-1. Reads the build and verifies its `sha256sums.txt` files.
-2. Plans every file to publish.
-3. Copies the files to `release/`, and signs the packages.
-4. Creates the release data: `release-data/<project>/<version>.json`.
+1. Reads the build.
+2. Compares labels with `labels.txt`.
+3. Verifies the build's `sha256sums.txt` files.
+4. Plans every file to publish.
+5. Copies the files to `release/`, and signs the packages.
+6. Creates the release data: `release-data/<project>/<version>.json`.
    Appends the new version to `release-data/<project>/releases.json`.
 
 Signing is reproducible. The signature time is the build time of the package.
@@ -50,6 +52,12 @@ The output directory, `/var/www/buildcache` on buildcache, contains:
 
 The build directory is a `build-in-container output`.
 E.g. `/var/www/buildcache/packages/build-in-container/<build>`.
+It has a directory per label, `tarballs/`, `vagrant/` for enterprise, and `labels.txt`.
+
+`labels.txt` comes from `build-scripts/labels.txt`.
+It is the single source of truth for which labels a build must have.
+Community builds skip its hub and Windows labels.
+`cfengine dev release` refuses the build until all labels are present.
 
 ## Requirements
 

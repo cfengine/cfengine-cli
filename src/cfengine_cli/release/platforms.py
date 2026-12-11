@@ -75,6 +75,16 @@ def _title(project: str, os: str, version: int, hub: bool) -> str:
     return title
 
 
+def in_project(label: str, project: str) -> bool:
+    """Whether a project's builds have packages for a build label.
+
+    Community has no hub or Windows packages.
+    """
+    if project == "community":
+        return label != _WINDOWS_LABEL and not label.startswith("PACKAGES_HUB_")
+    return True
+
+
 def get_platform(label: str, project: str) -> Platform:
     """Return how a build label's packages appear in a project's release."""
     if label == _WINDOWS_LABEL:

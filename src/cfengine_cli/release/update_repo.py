@@ -178,7 +178,7 @@ def update_repo(version: str, build_dir: str, output_dir: str, *, dry_run: bool)
     print(f"  output: {output_dir}")
     print(f"  dry run: {dry_run}")
 
-    build = read_build(build_dir)
+    build = read_build(build_dir, "community")
     verify_build(build)
     planned = plan_packages("community", version, build, output_dir, False)
     files = plan_repo(planned, output_dir)
