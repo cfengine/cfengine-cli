@@ -40,7 +40,7 @@ def release(
         dry_run,
     )
 
-    build = read_build(build_dir)
+    build = read_build(build_dir, project)
     verify_build(build)
 
     planned = plan_packages(project, version, build, output_dir, debug) + plan_assets(

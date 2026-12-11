@@ -80,6 +80,11 @@ def main(document: str, deb: str, rpms: str, output_dir: str) -> None:
         ]
         _ = (directory / "sha256sums.txt").write_text("".join(lines))
 
+    # As the build-in-container Jenkinsfile uploads it: the labels the build
+    # should have, with packages in the build
+    labels = sorted(d.name for d in output.iterdir() if d.name.startswith("PACKAGES_"))
+    _ = (output / "labels.txt").write_text("\n".join(labels) + "\n")
+
 
 if __name__ == "__main__":
     main(*sys.argv[1:])

@@ -2,7 +2,7 @@ import random
 
 import pytest
 
-from cfengine_cli.release.platforms import get_platform
+from cfengine_cli.release.platforms import get_platform, in_project
 from cfengine_cli.utils import UserError
 
 # Every package in the published release-data/<project>/3.29.0.json, made by
@@ -127,3 +127,17 @@ def test_get_platform_community_hub() -> None:
 def test_get_platform_community_windows() -> None:
     with pytest.raises(UserError, match="no Windows packages"):
         _ = get_platform("PACKAGES_x86_64_mingw", "community")
+
+
+@pytest.mark.parametrize(
+    "label, enterprise, community",
+    [
+        ("PACKAGES_x86_64_linux_debian_12", True, True),
+        ("PACKAGES_arm_64_linux_redhat_9", True, True),
+        ("PACKAGES_HUB_x86_64_linux_debian_12", True, False),
+        ("PACKAGES_x86_64_mingw", True, False),
+    ],
+)
+def test_in_project(label: str, enterprise: bool, community: bool) -> None:
+    assert in_project(label, "enterprise") == enterprise
+    assert in_project(label, "community") == community
