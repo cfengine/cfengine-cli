@@ -1,6 +1,8 @@
 import argparse
 import re
 
+from cfengine_cli.release.metadata import RELEASE_DATA_URL
+
 
 def release_version(value: str) -> str:
     """argparse type for a release or nightly version."""
@@ -40,6 +42,11 @@ def add_release_args(sp: argparse.ArgumentParser) -> None:
         "--output",
         required=True,
         help="Root directory to write release/ and release-data/ to",
+    )
+    _ = sp.add_argument(
+        "--release-data-url",
+        default=RELEASE_DATA_URL,
+        help="Where to fetch the published release data from. Default: %(default)s",
     )
     _ = sp.add_argument(
         "--dry-run", action="store_true", help="Only print what would be done"

@@ -1,7 +1,7 @@
 import datetime
 import json
 import urllib.request
-from http.client import HTTPResponse
+from http.client import HTTPException, HTTPResponse
 from pathlib import Path
 from typing import cast
 
@@ -10,7 +10,6 @@ from cfengine_cli.release.metadata import (
     Artifact,
     ReleasesData,
     VersionDocument,
-    release_data_url,
     update_releases,
     version_document,
 )
@@ -64,21 +63,20 @@ def _downloaded_file(file: PlannedFile, dry_run: bool) -> Path:
     return file.destination
 
 
-def _read_releases(path: Path, project: str) -> ReleasesData:
-    """Read releases.json, or fetch the published one if there is none yet."""
-    if path.exists():
-        try:
-            return cast(ReleasesData, json.loads(path.read_text()))
-        except json.JSONDecodeError as e:
-            raise UserError(f"Invalid JSON in '{path}': {e}") from e
-    url = release_data_url(project, "releases")
-    print(f"No '{path}', fetching '{url}'")
+def fetch_releases(release_data_url: str, project: str) -> ReleasesData:
+    """Fetch the published releases.json.
+
+    Always the published one, never a local copy: releases can be published
+    from more than one machine, so a local copy may be stale.
+    """
+    url = f"{release_data_url}/{project}/releases.json"
+    print(f"Fetching '{url}'")
     try:
         # urlopen() is typed Any, but returns this for http(s) URLs
         response = cast(HTTPResponse, urllib.request.urlopen(url, timeout=60))
         with response:
             return cast(ReleasesData, json.load(response))
-    except OSError as e:
+    except (OSError, HTTPException) as e:
         # Unlike the legacy release.py, do not start from an empty list. It
         # would replace the published releases.json once uploaded.
         raise UserError(f"Could not fetch '{url}': {e}") from e
@@ -110,18 +108,21 @@ def write_release_data(
     planned: list[PlannedFile],
     output_dir: str,
     *,
+    releases: ReleasesData,
     dry_run: bool,
     today: datetime.date,
 ) -> None:
-    """Write release-data/<project>/<version>.json and update releases.json."""
+    """Write release-data/<project>/<version>.json, and releases.json.
+
+    releases.json is releases, as fetched by fetch_releases(), with this
+    version added. It replaces any local copy.
+    """
     directory = Path(output_dir) / RELEASE_DATA_DIR / project
     releases_path = directory / "releases.json"
 
     artifacts, footnotes = build_artifacts(planned, dry_run)
     document = version_document(project, version, branch, artifacts, footnotes, today)
-    releases = update_releases(
-        _read_releases(releases_path, project), project, version, branch, debug, today
-    )
+    releases = update_releases(releases, project, version, branch, debug, today)
 
     # The document first, so releases.json never links to a missing one
     _write_json(directory / f"{version}.json", document, output_dir, dry_run=dry_run)
