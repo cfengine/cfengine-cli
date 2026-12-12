@@ -32,6 +32,27 @@ def plan_syncs(
     return syncs
 
 
+def download_repo(output_dir: str, *, dry_run: bool) -> int:
+    """Download the published repos to repo/, for update-repo to add to."""
+    url = f"s3://{BUCKETS['prod']}/pub"
+    repo = Path(output_dir) / "repo"
+    check_tools("Download", ("aws",))
+    # update-repo indexes every package in repo/, so it must be what is
+    # published: --delete removes local files that are not, e.g. from a failed
+    # run. It only deletes local files. --exact-timestamps also downloads a
+    # changed file of the same size, e.g. a re-signed package.
+    command = ["aws", "s3", "sync", url, str(repo), "--delete", "--exact-timestamps"]
+    command += REPO_EXCLUDES
+    if dry_run:
+        command.append("--dryrun")
+    try:
+        _ = subprocess.run(command, check=True)
+    except subprocess.CalledProcessError as e:
+        raise UserError(f"Command failed: {' '.join(command)}") from e
+    print(f"{'Checked' if dry_run else 'Downloaded'} '{url}' to '{repo}'")
+    return 0
+
+
 def publish(
     output_dir: str, bucket: str, *, release_data_only: bool, dry_run: bool
 ) -> int:
