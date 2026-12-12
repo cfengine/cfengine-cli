@@ -11,6 +11,7 @@ from cf_remote.utils import strip_user, CFRExitError
 from cfengine_cli.cfengine_wrapper import cfengine_commands
 from cfengine_cli.cfengine_wrapper.arg_parse import parse_wrapper_args
 from cfengine_cli.release.args import (
+    add_download_repo_args,
     add_publish_args,
     add_release_args,
     add_update_repo_args,
@@ -221,6 +222,12 @@ Core and Masterfiles only reflect themselves""",
         help="Release packages built by build-in-container",
     )
     add_release_args(parser)
+
+    parser = dev_subparsers.add_parser(
+        "download-repo",
+        help="Download the published APT and YUM repositories from S3",
+    )
+    add_download_repo_args(parser)
 
     parser = dev_subparsers.add_parser(
         "update-repo",

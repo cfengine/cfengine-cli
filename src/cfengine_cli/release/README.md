@@ -22,10 +22,17 @@ Releases a build. Works on local files only.
 Signing is reproducible. The signature time is the build time of the package.
 So gpg warns "running with faked system time". This is expected.
 
+### `cfengine dev download-repo`
+
+Downloads the published APT and YUM repositories from S3 to `repo/`.
+The first download is about 1.5 GB, later ones only what changed.
+Deletes local files in `repo/` that are not published.
+
 ### `cfengine dev update-repo`
 
-Adds a community release to the local copy of the APT and YUM repositories in `repo/` on buildcache.
-It regenerates and signs the repository metadata.
+Adds a community release to the local copy of the APT and YUM repositories in `repo/`.
+It regenerates and signs the repository metadata from every package in `repo/`.
+So run `cfengine dev download-repo` first, or packages published since are dropped.
 It adds the copies in `release/`, signed by `cfengine dev release`, and refuses unsigned ones.
 
 ### `cfengine dev publish`
@@ -88,6 +95,7 @@ A feature release is one new version, e.g. `3.31.0`.
    ```bash
    cfengine dev release --project community --version $VERSION --build $BUILD --output $OUTPUT
    cfengine dev release --project enterprise --version $VERSION --build $BUILD --output $OUTPUT
+   cfengine dev download-repo --output $OUTPUT
    cfengine dev update-repo --version $VERSION --build $BUILD --output $OUTPUT
    ```
 
@@ -124,6 +132,7 @@ E.g. `3.33.1` and `3.30.4`. Each version has its own build.
    ```bash
    cfengine dev release --project community --version $A_VERSION --build $A_BUILD --output $OUTPUT
    cfengine dev release --project enterprise --version $A_VERSION --build $A_BUILD --output $OUTPUT
+   cfengine dev download-repo --output $OUTPUT
    cfengine dev update-repo --version $A_VERSION --build $A_BUILD --output $OUTPUT
    cfengine dev release --project community --version $B_VERSION --build $B_BUILD --output $OUTPUT
    cfengine dev release --project enterprise --version $B_VERSION --build $B_BUILD --output $OUTPUT
@@ -167,6 +176,7 @@ The commands are added in `main.py` and dispatched in `dev.py`.
 Each starts in the function of the same name, in the file of the same name:
 
 - `release`: `release()` in `release.py`
+- `download-repo`: `download_repo()` in `publish.py`
 - `update-repo`: `update_repo()` in `update_repo.py`
 - `publish`: `publish()` in `publish.py`
 
@@ -189,6 +199,7 @@ The files in this directory:
 - `update_repo.py`: the `update-repo` command.
   Adds packages to the APT and YUM repositories, and regenerates and signs the repository metadata.
 - `publish.py`: the `publish` command. Uploads the directories to S3 in a safe order.
+  Also the `download-repo` command.
 - `utils.py`: shared helpers.
 
 The unit tests live in `tests/unit/test_release_<module>.py`.
