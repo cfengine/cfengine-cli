@@ -93,6 +93,7 @@ def dispatch_dev_subcommand(subcommand, args) -> int:
             version=args.version,
             build_dir=args.build,
             output_dir=args.output,
+            release_data_url=args.release_data_url,
             dry_run=args.dry_run,
         )
     if subcommand == "publish":

@@ -58,19 +58,20 @@ RPMS="$WORK/rpm/RPMS/noarch"
 gpg --armor --export contact@northern.tech >"$WORK/key.asc"
 rpm --dbpath "$WORK/rpmdb" --import "$WORK/key.asc"
 
-# An output dir with releases.json as before the release
+# A "published" releases.json as before the release, in OUTPUT.published.
+# cfengine dev release fetches it from there instead of from S3.
 new_output() {
     local project="$1" version="$2" output="$3"
-    mkdir -p "$output/release-data/$project"
+    mkdir -p "$output" "$output.published/$project"
     python3 "$TESTS/drop_release.py" "$DATA/$project-releases.expected.json" \
-        "$version" "$output/release-data/$project/releases.json"
+        "$version" "$output.published/$project/releases.json"
 }
 
 release() {
-    local project="$1" version="$2"
-    shift 2
+    local project="$1" version="$2" output="$3"
     cfengine dev release --project "$project" --version "$version" \
-        --build "$WORK/build-$project-$version" --output "$@"
+        --build "$WORK/build-$project-$version" --output "$output" \
+        --release-data-url "file://$output.published"
 }
 
 update_repo() {
@@ -147,7 +148,8 @@ test_nightly() {
     new_output community master "$out"
     # Any build will do, the version alone makes it a nightly
     cfengine dev release --project community --version master \
-        --build "$WORK/build-community-3.29.0" --output "$out"
+        --build "$WORK/build-community-3.29.0" --output "$out" \
+        --release-data-url "file://$out.published"
 
     echo "Checking that nothing is copied"
     if [ -e "$out/release" ]; then
