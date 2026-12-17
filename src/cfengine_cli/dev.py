@@ -11,7 +11,7 @@ from cfengine_cli.deptool import (
 from cfengine_cli import docs
 from cfengine_cli.syntax_tree import syntax_tree
 from cfengine_cli.release.release import release
-from cfengine_cli.release.publish import publish
+from cfengine_cli.release.publish import download_repo, publish
 from cfengine_cli.release.update_repo import update_repo
 
 
@@ -102,6 +102,8 @@ def dispatch_dev_subcommand(subcommand, args) -> int:
             release_data_only=args.release_data_only,
             dry_run=args.dry_run,
         )
+    if subcommand == "download-repo":
+        return download_repo(output_dir=args.output, dry_run=args.dry_run)
     if subcommand == "update-repo":
         return update_repo(
             version=args.version,

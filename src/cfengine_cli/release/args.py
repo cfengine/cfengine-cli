@@ -68,6 +68,17 @@ def add_publish_args(sp: argparse.ArgumentParser) -> None:
     )
 
 
+def add_download_repo_args(sp: argparse.ArgumentParser) -> None:
+    _ = sp.add_argument(
+        "--output",
+        required=True,
+        help="Root directory to download repo/ to",
+    )
+    _ = sp.add_argument(
+        "--dry-run", action="store_true", help="Only list what would be downloaded"
+    )
+
+
 def add_update_repo_args(sp: argparse.ArgumentParser) -> None:
     _ = sp.add_argument(
         "--version",
