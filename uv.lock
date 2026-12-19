@@ -34,14 +34,14 @@ wheels = [
 
 [[package]]
 name = "cf-remote"
-version = "0.9.10"
+version = "0.10.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "apache-libcloud" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/8f/fa/5b666533e408f3dfd945b45a6742d559e7b740d1f092204a73c647951563/cf_remote-0.9.10.tar.gz", hash = "sha256:b5d9b45b85706596592ab1186dda33cf9cef492ae6a61c9b5cedb62540f9c9a1", size = 87413, upload-time = "2026-12-10T16:30:04.215Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/be/77/6fc658b85bdc17fdfceea3d89482f7464b56b8c3aadbb75046ab1203dece/cf_remote-0.10.0.tar.gz", hash = "sha256:227b88e57483ae75e018eed4e0b10e52f16c55e34116d0a802acbca859d12e9c", size = 94283, upload-time = "2026-12-18T15:11:09.759Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/c1/3a/8cb7399ac2ac48a37fa7a219e79210d2f97a27469d28067b546e560293a7/cf_remote-0.9.10-py3-none-any.whl", hash = "sha256:87ee554dee351bd269e097e71598bc70ff2fbe30a6e75d96c5c7bdd3ad4ccd6d", size = 91401, upload-time = "2026-12-10T16:30:03.048Z" },
+    { url = "https://files.pythonhosted.org/packages/50/50/e849dbdac5913cfa51adbef54cfd01846c28b1dbdbc02e95eef23323aa22/cf_remote-0.10.0-py3-none-any.whl", hash = "sha256:261b5ffc23f98567d81ad00c4dd8d7ee1d06da09dc6dbf39ff60379138fa23ec", size = 99110, upload-time = "2026-12-18T15:11:08.661Z" },
 ]
 
 [[package]]
@@ -75,7 +75,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "cf-remote", specifier = ">=0.9.10" },
+    { name = "cf-remote", specifier = ">=0.10.0" },
     { name = "cfbs", specifier = ">=5.8.3" },
     { name = "markdown-it-py", specifier = ">=4.4.0" },
     { name = "pydantic", specifier = ">=2.14.4" },
