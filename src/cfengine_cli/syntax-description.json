@@ -7793,6 +7793,13 @@
           "type": "slist",
           "visibility": "global"
         },
+        "none": {
+          "attribute": "none",
+          "range": "[a-zA-Z0-9_!&@@$|.()\\[\\]{}:]+",
+          "status": "normal",
+          "type": "clist",
+          "visibility": "promiseType"
+        },
         "not": {
           "attribute": "not",
           "range": "[a-zA-Z0-9_!&@@$|.()\\[\\]{}:]+",
