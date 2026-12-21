@@ -8,10 +8,25 @@ import pytest
 
 from cfengine_cli.release.metadata import ReleasesData, VersionDocument
 from cfengine_cli.release.plan import PlannedFile
-from cfengine_cli.release.release_data import build_artifacts, write_release_data
+from cfengine_cli.release.release_data import (
+    build_artifacts,
+    fetch_releases,
+    write_release_data,
+)
 from cfengine_cli.utils import UserError
 
 TODAY = datetime.date(2027, 6, 1)
+
+
+EMPTY_RELEASES: ReleasesData = {"lts_branches": [], "releases": []}
+
+
+def _published(tmp_path: Path, releases: str) -> str:
+    """Publish a community releases.json at a file:// URL, and return the URL."""
+    directory = tmp_path / "published" / "community"
+    directory.mkdir(parents=True, exist_ok=True)
+    _ = (directory / "releases.json").write_text(releases)
+    return (tmp_path / "published").as_uri()
 
 
 def _setup(tmp_path: Path) -> tuple[list[PlannedFile], Path]:
@@ -30,64 +45,73 @@ def _setup(tmp_path: Path) -> tuple[list[PlannedFile], Path]:
         )
     ]
     directory = tmp_path / "out" / "release-data" / "community"
-    directory.mkdir(parents=True)
-    _ = (directory / "releases.json").write_text('{"lts_branches": [], "releases": []}')
     return planned, directory
+
+
+def _write_release_data(
+    tmp_path: Path, planned: list[PlannedFile], dry_run: bool = False
+) -> None:
+    write_release_data(
+        "community",
+        "3.30.0",
+        "3.30.x",
+        False,
+        planned,
+        str(tmp_path / "out"),
+        releases=EMPTY_RELEASES,
+        dry_run=dry_run,
+        today=TODAY,
+    )
+
+
+def _versions(path: Path) -> list[str]:
+    releases = cast(ReleasesData, json.loads(path.read_text()))
+    return [r["version"] for r in releases["releases"]]
 
 
 def test_write_release_data(tmp_path: Path) -> None:
     planned, directory = _setup(tmp_path)
-    write_release_data(
-        "community",
-        "3.30.0",
-        "3.30.x",
-        False,
-        planned,
-        str(tmp_path / "out"),
-        dry_run=False,
-        today=TODAY,
-    )
+    _write_release_data(tmp_path, planned)
     text = (directory / "3.30.0.json").read_text()
     document = cast(VersionDocument, json.loads(text))
     assert document["version"] == "3.30.0 LTS"
     assert list(document.get("artifacts", {})) == ["Additional Assets"]
-    text = (directory / "releases.json").read_text()
-    releases = cast(ReleasesData, json.loads(text))
-    assert [r["version"] for r in releases["releases"]] == ["3.30.0"]
+    assert _versions(directory / "releases.json") == ["3.30.0"]
+
+
+def test_write_release_data_replaces_local_releases(tmp_path: Path) -> None:
+    # A local copy may be stale: the published one is always used
+    planned, directory = _setup(tmp_path)
+    directory.mkdir(parents=True)
+    stale = '{"lts_branches": [], "releases": [{"version": "3.0.0"}]}'
+    _ = (directory / "releases.json").write_text(stale)
+    _write_release_data(tmp_path, planned)
+    assert _versions(directory / "releases.json") == ["3.30.0"]
 
 
 def test_write_release_data_dry_run(tmp_path: Path) -> None:
     planned, directory = _setup(tmp_path)
-    write_release_data(
-        "community",
-        "3.30.0",
-        "3.30.x",
-        False,
-        planned,
-        str(tmp_path / "out"),
-        dry_run=True,
-        today=TODAY,
-    )
+    _write_release_data(tmp_path, planned, dry_run=True)
     assert not (directory / "3.30.0.json").exists()
-    assert (directory / "releases.json").read_text() == (
-        '{"lts_branches": [], "releases": []}'
-    )
+    assert not (directory / "releases.json").exists()
 
 
-def test_write_release_data_invalid_releases(tmp_path: Path) -> None:
-    planned, directory = _setup(tmp_path)
-    _ = (directory / "releases.json").write_text('{"releases": [')
-    with pytest.raises(UserError, match="Invalid JSON in"):
-        write_release_data(
-            "community",
-            "3.30.0",
-            "3.30.x",
-            False,
-            planned,
-            str(tmp_path / "out"),
-            dry_run=True,
-            today=TODAY,
-        )
+def test_fetch_releases(tmp_path: Path) -> None:
+    url = _published(tmp_path, json.dumps(EMPTY_RELEASES))
+    assert fetch_releases(url, "community") == EMPTY_RELEASES
+
+
+def test_fetch_releases_invalid_json(tmp_path: Path) -> None:
+    url = _published(tmp_path, '{"releases": [')
+    with pytest.raises(UserError, match="Invalid JSON from"):
+        _ = fetch_releases(url, "community")
+
+
+def test_fetch_releases_cannot_fetch(tmp_path: Path) -> None:
+    # No fallback to an empty list
+    url = (tmp_path / "nothing-published").as_uri()
+    with pytest.raises(UserError, match="Could not fetch"):
+        _ = fetch_releases(url, "community")
 
 
 def _write(path: Path, content: bytes) -> Path:
